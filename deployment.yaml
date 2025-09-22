@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: firt-app
+spec:
+  replicas: 2 
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: first-app
+  template:
+    metadata:
+      labels:
+        app: first-app
+    spec:
+      serviceAccountName: first-app-sa
+      containers:
+        - name: first-app
+          image: kartik2311/todo-app:latest
+          volumeMounts:
+            - mountPath: "/data"  
+              name: storage
+          ports:
+          - containerPort: 8005
+      volumes:
+        - name: storage
+          persistentVolumeClaim:
+            claimName: pvc-test
